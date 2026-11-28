@@ -1,0 +1,14 @@
+{
+  "name": "stash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STASH — Saved Things Across Social Hubs. A mobile dashboard for saved social posts, with an MCP endpoint so Claude can read and write it.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "test": "node scripts/smoke-test.js"
+  }
+}

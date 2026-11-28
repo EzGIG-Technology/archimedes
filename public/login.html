@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in · STASH</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121016" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STASH">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F7F5F0;--surface:#fff;--ink:#17141F;--muted:#5F5A68;--accent:#5B2BB5;--accent-ink:#fff;--accent-wash:#EEE8F8;--border:#E4E0D8;--border-strong:#CFC9BE;--danger:#B42318;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121016;--surface:#1B1820;--ink:#F2EFF6;--muted:#A9A3B3;--accent:#B49BFF;--accent-ink:#17102B;--accent-wash:#2A2240;--border:#2D2934;--border-strong:#3E3948;--danger:#FF8A7A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121016;--surface:#1B1820;--ink:#F2EFF6;--muted:#A9A3B3;--accent:#B49BFF;--accent-ink:#17102B;--accent-wash:#2A2240;--border:#2D2934;--border-strong:#3E3948;--danger:#FF8A7A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,sans-serif}
+main{min-height:100dvh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+form{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px}
+.wm{font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;font-weight:800;font-size:28px;letter-spacing:.05em;line-height:1}
+.wm span{color:var(--accent)}
+.tag{margin:2px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+label{font-size:14px;font-weight:500;display:flex;flex-direction:column;gap:6px}
+input{height:44px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:inherit;padding:0 12px;font:inherit}
+input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+button{height:44px;border:0;border-radius:6px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+.err{margin:0;min-height:22px;font-size:14px;color:var(--danger)}
+</style>
+</head>
+<body>
+<main>
+  <form id="f">
+    <div class="brand">
+      <img src="/icon.svg" alt="">
+      <div><div class="wm">STASH<span>.</span></div><p class="tag">Saved Things Across Social Hubs</p></div>
+    </div>
+    <label>Passcode<input id="pw" type="password" autocomplete="current-password" required autofocus></label>
+    <p class="err" id="err" role="alert"></p>
+    <button id="go" type="submit">Open my stash</button>
+  </form>
+</main>
+<script>
+const f=document.getElementById("f"),err=document.getElementById("err"),go=document.getElementById("go");
+fetch("/api/login").then(r=>r.json()).then(s=>{
+  if(s.signedIn)location.replace("/");
+  else if(!s.configured)err.textContent="Not set up yet: add "+s.missing.join(" and ")+" in Vercel, then redeploy.";
+}).catch(()=>{});
+f.addEventListener("submit",async e=>{
+  e.preventDefault();err.textContent="";go.disabled=true;
+  try{
+    const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("pw").value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok)location.replace("/");else err.textContent=j.error||"Couldn't sign in";
+  }catch{err.textContent="No connection. Try again."}
+  go.disabled=false;
+});
+</script>
+</body></html>

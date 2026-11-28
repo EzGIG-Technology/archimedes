@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STASH</title>
+<meta name="description" content="Saved Things Across Social Hubs — your saved posts from Threads, Instagram, Facebook, TikTok, X, YouTube and LinkedIn in one place.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121016" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STASH">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="STASH">
+<meta property="og:description" content="Saved Things Across Social Hubs">
+<meta property="og:image" content="/og.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Aesthetic: tactile utility — an index-card file for saved posts. Paper ground, hairline rules,
+   one solid STASH violet, mono for the catalogue data. Layout: mobile single column with bottom tabs;
+   ≥960px a 232px left rail + one reading column (max 760px). Spacing on a 4px unit. */
+:root{
+  --bg:#F7F5F0; --surface:#FFFFFF; --sunk:#EFECE5;
+  --ink:#17141F; --muted:#5F5A68; --faint:#8C8696;
+  --accent:#5B2BB5; --accent-ink:#FFFFFF; --accent-wash:#EEE8F8;
+  --border:#E4E0D8; --border-strong:#CFC9BE;
+  --good:#1F7A4D; --good-wash:#E3F1E9; --warn:#9A5400; --warn-wash:#F8EBD9; --danger:#B42318;
+  --font-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --font-ui:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-ctl:6px; --r-panel:8px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121016; --surface:#1B1820; --sunk:#24202B; --ink:#F2EFF6; --muted:#A9A3B3; --faint:#7D7787;
+  --accent:#B49BFF; --accent-ink:#17102B; --accent-wash:#2A2240; --border:#2D2934; --border-strong:#3E3948;
+  --good:#5CC795; --good-wash:#16301F; --warn:#F0B35C; --warn-wash:#36270F; --danger:#FF8A7A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121016; --surface:#1B1820; --sunk:#24202B; --ink:#F2EFF6; --muted:#A9A3B3; --faint:#7D7787;
+  --accent:#B49BFF; --accent-ink:#17102B; --accent-wash:#2A2240; --border:#2D2934; --border-strong:#3E3948;
+  --good:#5CC795; --good-wash:#16301F; --warn:#F0B35C; --warn-wash:#36270F; --danger:#FF8A7A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);border:1px solid var(--border-strong);background:var(--surface);font-size:15px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.quiet{border-color:transparent;background:none;color:var(--muted)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:14px}
+.btn.good{color:var(--good);border-color:var(--good)}
+.btn.danger{color:var(--danger)}
+
+/* Header */
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.hdr-in{max-width:1120px;margin:0 auto;padding-block:12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px 20px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.mark{width:32px;height:32px;flex:none}
+.wm{font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:.05em;line-height:1}
+.wm span{color:var(--accent)}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);max-width:420px;width:100%;justify-self:center}
+.search:focus-within{border-color:var(--accent);outline:2px solid var(--accent-wash)}
+.search svg{flex:none;color:var(--faint)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:15px}
+.sync{font-family:var(--font-mono);font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.hdr-tools{display:flex;align-items:center;gap:12px;justify-self:end}
+.theme{display:flex;border:1px solid var(--border-strong);border-radius:var(--r-ctl);overflow:hidden;background:var(--surface)}
+.theme button{width:34px;height:32px;display:grid;place-items:center;border:0;background:none;color:var(--muted)}
+.theme button+button{border-left:1px solid var(--border)}
+.theme button:hover{color:var(--ink)}
+.theme button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sync[data-s="live"]::before{background:var(--good)} .sync[data-s="err"]::before,.sync[data-s="off"]::before{background:var(--warn)}
+@media (max-width:959px){.hdr-in{grid-template-columns:1fr auto}.search{grid-column:1/-1;max-width:none;order:3}}
+
+/* App frame */
+.app{max-width:1120px;margin:0 auto}
+.rail{display:none}
+.main{min-width:0;padding-block:20px 120px}
+.view{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+@media (min-width:960px){
+  .app{display:grid;grid-template-columns:232px 1fr;gap:40px}
+  .rail{display:flex;flex-direction:column;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 65px);align-self:start;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .main{padding-block:28px 64px;padding-right:max(16px,env(safe-area-inset-right,0px));padding-left:0}
+  .view{margin:0}
+  .tabbar{display:none}
+}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:var(--r-ctl);font-size:15px;color:var(--muted);font-weight:500}
+.navbtn:hover{background:var(--sunk);color:var(--ink)}
+.navbtn[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
+.navbtn .count{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--faint)}
+.rail .btn{margin-top:16px}
+.rail-note{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.5}
+
+/* Inbox rack */
+.rack{display:flex;flex-direction:column;gap:14px}
+.rack-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.rack h1{font-family:var(--font-display);font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:4px 0 2px;font-weight:700;text-wrap:balance}
+.rack h1 .num{font-variant-numeric:tabular-nums}
+.rack p{margin:0;font-size:14px}
+@media (min-width:960px){.rack h1{font-size:36px}}
+.slots{display:grid;grid-template-columns:repeat(25,1fr);gap:3px}
+.slot{height:18px;border-radius:2px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--border)}
+.slot.on{background:var(--accent);box-shadow:none}
+.slot.old{background:var(--warn)}
+.slot-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}
+
+/* Stat strip */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:0}
+.stats div{padding:12px 12px 12px 0;min-width:0}
+.stats div+div{padding-left:12px;border-left:1px solid var(--border)}
+.stats dt{font-size:12px;color:var(--muted);line-height:1.3}
+.stats dd{margin:2px 0 0;font-family:var(--font-display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+@media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(3){padding-left:0;border-left:0;border-top:1px solid var(--border)}.stats div:nth-child(4){border-top:1px solid var(--border)}}
+
+/* Tabs & filters */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;padding:10px 12px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:15px;font-weight:500;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font-family:var(--font-mono);font-size:12px;color:var(--faint);margin-left:6px}
+.filters{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-ctl);min-height:32px;padding:0 10px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip .n{font-family:var(--font-mono);font-size:12px;color:var(--faint)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.selects{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.selects select,.field input,.field select,.field textarea{height:40px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);padding:0 10px;font-size:15px;min-width:0;width:100%}
+.field textarea{height:auto;padding:10px}
+
+/* Post list */
+.listhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:-12px}
+.listhead h2{font-family:var(--font-display);font-size:22px;margin:0;font-weight:700}
+.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-panel)}
+.row{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px;min-width:0}
+.row+.row{border-top:1px solid var(--border)}
+@media (max-width:480px){.row{grid-template-columns:36px 1fr;gap:12px;padding:14px}.code{width:36px;height:36px;font-size:12px}}
+.row.old{box-shadow:inset 3px 0 0 var(--warn)}
+.code{width:44px;height:44px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);display:grid;place-items:center;font-family:var(--font-mono);font-size:13px;font-weight:500;position:relative;overflow:hidden;background:var(--bg)}
+.code::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
+.row-body{min-width:0;display:flex;flex-direction:column;gap:6px}
+.meta{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.meta .warn{color:var(--warn)}
+.meta span+span::before{content:"·";margin-right:10px;color:var(--faint)}
+.row h3{margin:0;font-size:17px;line-height:1.35;font-weight:600;text-wrap:balance}
+.sum{margin:0;color:var(--muted);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.take{margin:0;font-size:15px;padding-left:12px;border-left:2px solid var(--accent)}
+.take b{font-weight:600}
+.note{margin:0;font-size:14px;color:var(--muted)}
+.note::before{content:"Your note — ";font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.row-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.intent{font-size:13px;font-weight:500;border-radius:var(--r-ctl);padding:3px 8px;background:var(--accent-wash);color:var(--accent)}
+.intent.none{background:var(--warn-wash);color:var(--warn)}
+.open{font-size:14px;font-weight:500;color:var(--accent);text-decoration:none;margin-right:auto}
+.open:hover{text-decoration:underline}
+.acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+.state{font-size:13px;font-weight:500;color:var(--good)}
+.empty{padding:40px 24px;text-align:center;background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--r-panel)}
+.empty h3{font-family:var(--font-display);font-size:20px;margin:0 0 6px}
+.empty p{margin:0 auto;max-width:44ch;color:var(--muted);font-size:15px}
+.empty ol{text-align:left;max-width:40ch;margin:16px auto 0;padding-left:20px;color:var(--muted);font-size:15px}
+
+/* Categories */
+.catlist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-panel)}
+.catlist li+li{border-top:1px solid var(--border)}
+.catbtn{display:grid;grid-template-columns:minmax(0,1fr) 30% 40px;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:14px 16px}
+.catbtn:hover{background:var(--sunk)}
+.catbtn b{display:block;font-weight:600;font-size:15px}
+.catbtn small{font-size:13px;color:var(--muted)}
+.track{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent)}
+.catbtn .mono{text-align:right;font-size:15px}
+
+/* Progress */
+.panels{display:grid;gap:16px}
+@media (min-width:720px){.panels{grid-template-columns:1fr 1fr}.panels .wide{grid-column:1/-1}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-panel);padding:20px;min-width:0}
+.panel h3{font-family:var(--font-display);font-size:18px;margin:0 0 4px;font-weight:700}
+.panel .sub{margin:0 0 16px;font-size:14px;color:var(--muted)}
+.big{font-family:var(--font-display);font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.verdict{font-size:13px;font-weight:500;border-radius:var(--r-ctl);padding:3px 8px;margin-left:12px;vertical-align:middle}
+.verdict.good{background:var(--good-wash);color:var(--good)} .verdict.warn{background:var(--warn-wash);color:var(--warn)}
+.chart{margin-top:20px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:300px;height:auto}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{aspect-ratio:1;border-radius:4px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--border);display:grid;place-items:center;font-family:var(--font-mono);font-size:12px;color:var(--faint)}
+.day.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.irow{display:grid;grid-template-columns:96px 1fr 72px;gap:12px;align-items:center;font-size:14px;padding:6px 0}
+.irow .mono{text-align:right;color:var(--muted);font-size:13px}
+
+/* Mobile tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar-in{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding-block:4px}
+.tb{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:12px;font-weight:500;color:var(--muted)}
+.tb[aria-current="page"]{color:var(--accent)}
+.tb.add{padding:0;position:relative}
+.fab{width:60px;height:60px;border-radius:50%;margin-top:-30px;margin-bottom:6px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);border:4px solid var(--surface);
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent),0 6px 22px color-mix(in srgb,var(--accent) 60%,transparent),0 0 34px color-mix(in srgb,var(--accent) 45%,transparent)}
+.tb.add:active .fab{transform:scale(.94)}
+@media (prefers-reduced-motion:no-preference){
+  .fab{animation:glow 2.4s ease-in-out infinite}
+  @keyframes glow{
+    0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent),0 6px 22px color-mix(in srgb,var(--accent) 55%,transparent),0 0 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+    50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 0%,transparent),0 6px 26px color-mix(in srgb,var(--accent) 70%,transparent),0 0 46px color-mix(in srgb,var(--accent) 60%,transparent)}}
+}
+
+/* Dialogs */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(18,14,24,.5);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:720px){.scrim{align-items:center}}
+.dialog{background:var(--surface);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:var(--r-panel) var(--r-panel) 0 0;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+@media (min-width:720px){.dialog{border-radius:var(--r-panel)}}
+.dialog h2{font-family:var(--font-display);font-size:24px;margin:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field .lbl{font-size:14px;font-weight:500}
+.hint{margin:0;font-size:13px;color:var(--muted)}
+.detect{font-family:var(--font-mono);font-size:12px;color:var(--accent);min-height:18px;text-transform:uppercase;letter-spacing:.04em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:40px;border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-ctl);font-size:14px;font-weight:500;padding:0 6px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.err{margin:0;min-height:20px;font-size:14px;color:var(--danger)}
+.dialog .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Sort mode */
+.sortmode{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sort-hdr{display:flex;align-items:center;gap:16px;padding-block:12px;border-bottom:1px solid var(--border)}
+.sort-hdr h2{font-family:var(--font-display);font-size:20px;margin:0;flex:1}
+.timer{font-family:var(--font-mono);font-size:18px;font-weight:500;color:var(--accent)}
+.timer.up{color:var(--warn)}
+.sort-progress{height:3px;background:var(--sunk)}
+.sort-progress i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding-block:20px}
+.slip{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-panel);padding:20px;display:flex;flex-direction:column;gap:12px;touch-action:pan-y;user-select:none;position:relative}
+.slip::before{content:attr(data-code);position:absolute;top:-1px;left:20px;transform:translateY(-100%);font-family:var(--font-mono);font-size:12px;padding:3px 10px;border:1px solid var(--border-strong);border-bottom:0;border-radius:6px 6px 0 0;background:var(--surface);color:var(--muted)}
+.slip h3{font-family:var(--font-display);font-size:22px;line-height:1.25;margin:0}
+.swipe{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.decide{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:552px;width:100%;margin:0 auto;padding-block:12px 16px}
+.decide .btn{flex-direction:column;gap:2px;min-height:56px;padding:6px 4px;font-size:14px}
+.decide kbd{font-family:var(--font-mono);font-size:11px;color:inherit;opacity:.65}
+@media (hover:none){.decide kbd{display:none}}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r-ctl);font-size:14px;white-space:nowrap}
+@media (min-width:960px){.toast{bottom:32px}}
+@media (prefers-reduced-motion:no-preference){.slip{transition:transform .18s ease}}
+.rail .btn.quiet{margin-top:8px;justify-content:flex-start;padding:0 10px}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in gut">
+    <a class="brand" href="#home" aria-label="STASH home">
+      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="116" fill="var(--accent)"/>
+        <path id="sx-bm" d="M180 128a22 22 0 0 1 22-22h108a22 22 0 0 1 22 22v276l-76-52-76 52z" fill="#fff" opacity=".35" transform="rotate(-13 256 404)"/>
+        <use href="#sx-bm" transform="rotate(26 256 404)" opacity=".9"/>
+        <path d="M180 128a22 22 0 0 1 22-22h108a22 22 0 0 1 22 22v276l-76-52-76 52z" fill="#fff"/>
+        <path d="M256.0872093023256 278.0Q244.92441860465118 278.0 235.8546511627907 275.90697674418607Q226.78488372093022 273.8139534883721 220.15697674418604 269.5406976744186Q213.52906976744185 265.2674418604651 209.6918604651163 258.6395348837209Q205.8546511627907 252.01162790697674 205.15697674418604 243.2906976744186L229.75 235.09302325581393Q230.27325581395348 242.41860465116278 233.93604651162792 247.30232558139534Q237.59883720930233 252.1860465116279 243.7906976744186 254.5406976744186Q249.9825581395349 256.89534883720927 257.65697674418607 256.89534883720927Q264.9825581395349 256.89534883720927 269.95348837209303 255.06395348837208Q274.9244186046512 253.23255813953486 277.45348837209303 250.35465116279067Q279.9825581395349 247.4767441860465 279.9825581395349 244.1627906976744Q279.9825581395349 240.32558139534882 276.6686046511628 237.79651162790697Q273.3546511627907 235.2674418604651 267.5988372093023 233.4360465116279Q261.84302325581393 231.60465116279067 254.1686046511628 229.86046511627904Q245.44767441860466 227.7674418604651 237.07558139534885 225.32558139534882Q228.70348837209303 222.88372093023253 221.9011627906977 218.95930232558138Q215.09883720930233 215.03488372093022 211.17441860465118 208.84302325581393Q207.25 202.65116279069764 207.25 193.2325581395349Q207.25 182.59302325581393 212.65697674418607 174.7441860465116Q218.0639534883721 166.89534883720927 228.52906976744185 162.44767441860463Q238.99418604651163 158.0 254.34302325581396 158.0Q269.5174418604651 158.0 280.15697674418607 162.36046511627904Q290.79651162790697 166.72093023255812 296.55232558139534 174.4825581395349Q302.3081395348837 182.24418604651163 302.8313953488372 192.53488372093022L277.7151162790698 199.6860465116279Q277.7151162790698 194.62790697674416 276.0581395348837 190.7906976744186Q274.4011627906977 186.953488372093 271.4360465116279 184.42441860465112Q268.47093023255815 181.89534883720927 264.1104651162791 180.58720930232556Q259.75 179.27906976744185 254.1686046511628 179.27906976744185Q247.5406976744186 179.27906976744185 242.91860465116278 180.8488372093023Q238.29651162790697 182.41860465116278 236.02906976744185 184.94767441860466Q233.76162790697674 187.47674418604652 233.76162790697674 190.7906976744186Q233.76162790697674 194.97674418604652 237.3372093023256 197.68023255813952Q240.91279069767444 200.38372093023253 247.1046511627907 202.21511627906975Q253.29651162790697 204.04651162790697 260.79651162790697 205.7906976744186Q268.29651162790697 207.36046511627904 276.31976744186045 209.71511627906975Q284.34302325581393 212.06976744186045 291.31976744186045 215.90697674418604Q298.29651162790697 219.74418604651163 302.56976744186045 226.28488372093022Q306.84302325581393 232.82558139534882 306.84302325581393 242.7674418604651Q306.84302325581393 253.40697674418604 301.1744186046511 261.34302325581393Q295.50581395348837 269.27906976744185 284.1686046511628 273.6395348837209Q272.8313953488372 278.0 256.0872093023256 278.0Z" fill="#5B2BB5"/>
+      </svg>
+      <span class="wm">STASH<span>.</span></span>
+    </a>
+    <label class="search" for="q">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr">Search saved posts</span>
+      <input id="q" type="search" placeholder="Search titles, takeaways, notes" autocomplete="off">
+    </label>
+    <div class="hdr-tools">
+      <span class="sync" id="sync" data-s="load" role="status" aria-live="polite">Loading</span>
+      <div class="theme" role="group" aria-label="Appearance">
+        <button type="button" data-theme-set="system" aria-pressed="true" title="Match device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="sr">Match device</span></button>
+        <button type="button" data-theme-set="light" aria-pressed="false" title="Light mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="sr">Light mode</span></button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="sr">Dark mode</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="rail" aria-label="Sections">
+    <button class="navbtn" data-view="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12h-5l-3 3-3-3H4z"/></svg>Posts<span class="count" id="railInbox"></span></button>
+    <button class="navbtn" data-view="cats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Categories</button>
+    <button class="navbtn" data-view="progress"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Progress</button>
+    <button class="btn primary" data-open-add>Stash a post</button>
+    <p class="rail-note">On your iPhone, tap <b>Share → STASH</b> in any app. Links land in your Inbox right away; Claude adds summaries at 7:42am, 12:42pm and 8:42pm.</p>
+    <button class="btn quiet sm" id="signOut" type="button">Sign out</button>
+  </nav>
+
+  <main class="main gut">
+    <!-- HOME -->
+    <section class="view" id="view-home" aria-labelledby="rackTitle">
+      <div class="rack" id="rack"></div>
+      <dl class="stats" id="stats"></dl>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Status"></div>
+      <div class="filters">
+        <div class="chips" id="intentChips" role="group" aria-label="Filter by intent"></div>
+        <div class="selects">
+          <select id="fPlat" aria-label="Platform"></select>
+          <select id="fCat" aria-label="Category"></select>
+          <select id="fSort" aria-label="Sort order"><option value="new">Newest</option><option value="old">Oldest</option></select>
+        </div>
+      </div>
+      <div class="listhead"><h2 id="listTitle">Inbox</h2><span class="mono muted" id="listCount"></span></div>
+      <div id="listWrap"></div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="view" id="view-cats" hidden aria-labelledby="catsTitle">
+      <div><p class="eyebrow">Library</p><h1 id="catsTitle" style="font-family:var(--font-display);font-size:28px;margin:4px 0 0">Categories</h1></div>
+      <p class="muted" style="margin:0">Bar shows how much of each category you have acted on. Tap a category to see its posts.</p>
+      <ul class="catlist" id="catList"></ul>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="view" id="view-progress" hidden aria-labelledby="progTitle">
+      <div><p class="eyebrow">Saved vs acted on</p><h1 id="progTitle" style="font-family:var(--font-display);font-size:28px;margin:4px 0 0">Progress</h1></div>
+      <div class="panels">
+        <div class="panel wide">
+          <h3>Action rate this week</h3>
+          <p class="sub">Posts saved since Monday that you finished or moved to To do.</p>
+          <div><span class="big" id="pRate">0%</span><span id="pVerdict"></span></div>
+          <div class="chart" id="weekChart"></div>
+          <div class="legend"><span><i style="background:var(--border-strong)"></i>Saved</span><span><i style="background:var(--accent)"></i>Acted on</span></div>
+        </div>
+        <div class="panel">
+          <h3><span id="pStreak">0</span>-day sort streak</h3>
+          <p class="sub">Days you made at least one Inbox decision. Last 14 days.</p>
+          <div class="days" id="days"></div>
+        </div>
+        <div class="panel">
+          <h3>What you act on</h3>
+          <p class="sub">Share acted on, by why you saved it.</p>
+          <div id="byIntent"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabbar-in gut">
+    <button class="tb" data-view="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12h-5l-3 3-3-3H4z"/></svg>Posts</button>
+    <button class="tb" data-view="cats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Categories</button>
+    <button class="tb add" data-open-add aria-label="Stash a post"><span class="fab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+    <button class="tb" data-view="progress"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Progress</button>
+    <button class="tb" data-tab-sort><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Sort</button>
+  </div>
+</nav>
+
+<!-- Add dialog -->
+<div class="scrim" id="addScrim" hidden>
+  <form class="dialog" id="addForm" role="dialog" aria-modal="true" aria-labelledby="addTitle" novalidate>
+    <h2 id="addTitle">Stash a post</h2>
+    <div class="field">
+      <label for="aUrl">Post link</label>
+      <input id="aUrl" type="url" inputmode="url" placeholder="https://www.threads.net/@…/post/…">
+      <span class="detect" id="aDetect"></span>
+    </div>
+    <div class="field">
+      <label for="aTitle">What is it about?</label>
+      <input id="aTitle" placeholder="A few words you'll recognise later">
+    </div>
+    <div class="field">
+      <span class="lbl" id="aIntentLbl">Why are you saving it?</span>
+      <div class="seg" id="aIntent" role="group" aria-labelledby="aIntentLbl"></div>
+      <p class="hint">If none of these fit, you probably don't need to save it.</p>
+    </div>
+    <div class="field"><label for="aCat">Category</label><select id="aCat"></select></div>
+    <div class="field"><label for="aNote">Note (optional)</label><textarea id="aNote" rows="2" placeholder="Why it caught your eye"></textarea></div>
+    <p class="err" id="aErr" role="alert"></p>
+    <div class="actions"><button type="button" class="btn" id="aCancel">Cancel</button><button type="submit" class="btn primary">Save to Inbox</button></div>
+    <p class="hint">Claude adds the summary and key takeaway at the next pickup.</p>
+  </form>
+</div>
+
+<!-- Sort mode -->
+<div class="sortmode" id="sortmode" hidden role="dialog" aria-modal="true" aria-labelledby="sortTitle">
+  <div class="sort-hdr gut">
+    <h2 id="sortTitle">5-minute sort <span class="mono muted" id="sortCount" style="font-size:13px;font-weight:400;margin-left:8px"></span></h2>
+    <span class="timer" id="timer" aria-label="Time left">5:00</span>
+    <button class="btn sm" id="sortDone">Done</button>
+  </div>
+  <div class="sort-progress"><i id="sortBar" style="width:0"></i></div>
+  <div class="stage gut" id="stage"></div>
+  <div class="gut"><div class="decide" id="decide">
+    <button class="btn danger" data-decide="delete">Delete<kbd>X</kbd></button>
+    <button class="btn" data-decide="archived">Archive<kbd>←</kbd></button>
+    <button class="btn" data-decide="todo">To do<kbd>→</kbd></button>
+    <button class="btn primary" data-decide="done">Done<kbd>D</kbd></button>
+  </div></div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+/* ---------- Constants ---------- */
+const PLATFORMS={
+  threads:{name:"Threads",code:"TH",c:"#3B3B3B",match:/threads\.(net|com)/},
+  instagram:{name:"Instagram",code:"IG",c:"#D62976",match:/instagram\.com|instagr\.am/},
+  facebook:{name:"Facebook",code:"FB",c:"#1877F2",match:/facebook\.com|fb\.watch|fb\.com/},
+  tiktok:{name:"TikTok",code:"TT",c:"#25C2C2",match:/tiktok\.com/},
+  x:{name:"X",code:"X",c:"#6B7280",match:/(^|\.)x\.com|twitter\.com/},
+  youtube:{name:"YouTube",code:"YT",c:"#E5322D",match:/youtube\.com|youtu\.be/},
+  linkedin:{name:"LinkedIn",code:"IN",c:"#0A66C2",match:/linkedin\.com/},
+  other:{name:"Web",code:"WB",c:"#8C8696",match:/.^/}
+};
+const INTENTS={try:"Try it",learn:"Learn",share:"Share",build:"Build",buy:"Buy",ref:"Reference"};
+const CATS=["Business Ideas","AI & Tech","Marketing","Finance","Religion","Productivity","Food","Travel","Parenting","Inspiration"];
+const STATUS={inbox:"Inbox",todo:"To do",done:"Done",archived:"Archive"};
+const LIMIT=25, STALE=30, DAY=864e5;
+
+/* ---------- State ---------- */
+let posts=[], sortDays=new Set(), loaded=false, online=false;
+const ui={q:"",status:"inbox",intent:"all",plat:"all",cat:"all",sort:"new",view:"home",pick:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+const today0=()=>new Date(new Date().toDateString()).getTime();
+const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const age=t=>Math.floor((Date.now()-t)/DAY);
+const ago=t=>{const d=age(t);return d<=0?"Today":d===1?"Yesterday":d<7?d+"d ago":d<60?Math.floor(d/7)+"w ago":Math.floor(d/30)+"mo ago"};
+const acted=x=>x.status==="todo"||x.status==="done";
+const stale=x=>x.status==="inbox"&&age(x.d)>=STALE;
+const fromDoc=v=>{v=v||{};return{id:String(v.id),p:PLATFORMS[v.platform]?v.platform:"other",cat:CATS.includes(v.category)?v.category:"Inspiration",intent:INTENTS[v.intent]?v.intent:null,status:STATUS[v.status]?v.status:"inbox",title:v.title||"Untitled post",summary:v.summary||"",take:v.takeaway||"",note:v.note||"",url:safeUrl(v.url),d:Number(v.savedAt)||Date.now(),needs:!!v.needsSummary}};
+
+/* ---------- Derived ---------- */
+function streak(){const t0=today0();let n=0,t=sortDays.has(t0)?t0:t0-DAY;while(sortDays.has(t)){n++;t-=DAY}return n}
+function week(){const m=monday(),it=posts.filter(x=>x.d>=m),a=it.filter(acted).length;return{saved:it.length,acted:a,rate:it.length?Math.round(a/it.length*100):0}}
+function weeks(){const m=monday();return [3,2,1,0].map(i=>{const s=m-i*7*DAY,e=s+7*DAY,it=posts.filter(x=>x.d>=s&&x.d<e);return{s,saved:it.length,acted:it.filter(acted).length}})}
+function filtered(skip){
+  const q=ui.q.trim().toLowerCase();
+  return posts.filter(x=>(skip==="status"||ui.status==="all"||x.status===ui.status)
+    &&(skip==="intent"||ui.intent==="all"||(ui.intent==="none"?!x.intent:x.intent===ui.intent))
+    &&(ui.plat==="all"||x.p===ui.plat)&&(ui.cat==="all"||x.cat===ui.cat)
+    &&(!q||[x.title,x.summary,x.take,x.note,x.cat,PLATFORMS[x.p].name,INTENTS[x.intent]||""].join(" ").toLowerCase().includes(q)));
+}
+
+/* ---------- Render: home ---------- */
+function renderRack(){
+  const inbox=posts.filter(x=>x.status==="inbox"), old=inbox.filter(stale).length, n=inbox.length;
+  let head;
+  if(!loaded) head=`<p class="eyebrow">Inbox</p><h1 id="rackTitle">Opening your stash…</h1><p class="muted">Fetching saved posts.</p>`;
+  else if(!n) head=`<p class="eyebrow">Inbox</p><h1 id="rackTitle">Inbox clear</h1><p class="muted">Every saved post has a decision. New links land here first.</p>`;
+  else head=`<p class="eyebrow">Inbox · ${n>=LIMIT?"over the limit":LIMIT-n+" slots free"}</p><h1 id="rackTitle"><span class="num">${n}</span> waiting for a decision</h1><p class="muted">${old?`<span style="color:var(--warn)">${old} older than ${STALE} days</span> · `:""}about ${Math.max(1,Math.ceil(n/3))} min to sort</p>`;
+  const sorted=[...inbox].sort((a,b)=>a.d-b.d);
+  const slots=Array.from({length:LIMIT},(_,i)=>{const x=sorted[i];return `<span class="slot${x?(stale(x)?" on old":" on"):""}"></span>`}).join("");
+  $("rack").innerHTML=`<div class="rack-top"><div>${head}</div>${loaded&&n?`<button class="btn primary" data-start-sort>Start 5-min sort</button>`:""}</div>
+    <div class="slots" role="img" aria-label="${n} of ${LIMIT} Inbox slots used">${slots}</div>
+    <div class="slot-axis mono"><span>0</span><span>${LIMIT} · soft limit</span></div>`;
+}
+function renderStats(){
+  const w=week(), s=streak();
+  const items=[["In Inbox",posts.filter(x=>x.status==="inbox").length],["To do",posts.filter(x=>x.status==="todo").length],["Action rate, this week",w.saved?w.rate+"%":"–"],["Day sort streak",s]];
+  $("stats").innerHTML=items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+}
+function renderTabs(){
+  const base=filtered("status");
+  $("tabs").innerHTML=["inbox","todo","done","archived","all"].map(s=>`<button class="tab" role="tab" data-status="${s}" aria-selected="${ui.status===s}">${s==="all"?"All":STATUS[s]}<span class="n">${s==="all"?base.length:base.filter(x=>x.status===s).length}</span></button>`).join("");
+}
+function renderFilters(){
+  const base=filtered("intent"), chip=(v,l,n)=>`<button class="chip" data-intent="${v}" aria-pressed="${ui.intent===v}">${l}<span class="n">${n}</span></button>`;
+  $("intentChips").innerHTML=chip("all","Any intent",base.length)+Object.keys(INTENTS).map(k=>chip(k,INTENTS[k],base.filter(x=>x.intent===k).length)).join("")+(base.some(x=>!x.intent)?chip("none","No intent",base.filter(x=>!x.intent).length):"");
+  $("fPlat").innerHTML=`<option value="all">All platforms</option>`+Object.keys(PLATFORMS).map(k=>`<option value="${k}"${ui.plat===k?" selected":""}>${PLATFORMS[k].name}</option>`).join("");
+  $("fCat").innerHTML=`<option value="all">All categories</option>`+CATS.map(c=>`<option${ui.cat===c?" selected":""}>${esc(c)}</option>`).join("");
+}
+function rowHTML(x){
+  const P=PLATFORMS[x.p];
+  const intent=x.intent?`<span class="intent">${INTENTS[x.intent]}</span>`:`<span class="intent none">No intent</span>`;
+  let acts;
+  if(x.status==="inbox")acts=`<button class="btn sm quiet" data-move="archived" data-id="${esc(x.id)}">Archive</button><button class="btn sm" data-move="todo" data-id="${esc(x.id)}">To do</button><button class="btn sm primary" data-move="done" data-id="${esc(x.id)}">Done</button>`;
+  else if(x.status==="todo")acts=`<button class="btn sm quiet" data-move="archived" data-id="${esc(x.id)}">Archive</button><button class="btn sm primary" data-move="done" data-id="${esc(x.id)}">Mark done</button>`;
+  else acts=`<span class="state">${x.status==="done"?"Done":"Archived"}</span><button class="btn sm quiet" data-move="inbox" data-id="${esc(x.id)}">Back to Inbox</button>`;
+  return `<li class="row${stale(x)?" old":""}">
+    <span class="code" style="--c:${P.c}" title="${P.name}">${P.code}</span>
+    <div class="row-body">
+      <p class="meta"><span>${P.name}</span><span>${esc(x.cat)}</span><span>${ago(x.d)}</span>${stale(x)?`<span class="warn">Expiring</span>`:""}</p>
+      <h3>${esc(x.title)}</h3>
+      ${x.summary?`<p class="sum">${esc(x.summary)}</p>`:`<p class="sum">${x.needs?"Summary coming at the next pickup.":"No summary available for this post."}</p>`}
+      ${x.take?`<p class="take"><b>Takeaway:</b> ${esc(x.take)}</p>`:""}
+      ${x.note?`<p class="note">${esc(x.note)}</p>`:""}
+      <div class="row-foot">${intent}${x.url?`<a class="open" href="${esc(x.url)}" target="_blank" rel="noopener">Open post ↗</a>`:`<span style="margin-right:auto"></span>`}<span class="acts">${acts}</span></div>
+    </div></li>`;
+}
+function renderList(){
+  const list=filtered().sort(ui.sort==="old"?(a,b)=>a.d-b.d:(a,b)=>b.d-a.d);
+  $("listTitle").textContent=ui.status==="all"?"All posts":STATUS[ui.status];
+  $("listCount").textContent=loaded?list.length+(list.length===1?" post":" posts"):"";
+  let html;
+  if(!loaded) html=`<div class="empty"><h3>Loading</h3><p>Getting your saved posts.</p></div>`;
+  else if(!online&&!posts.length) html=`<div class="empty"><h3>Can't reach your stash</h3><p>Check your connection, then pull to refresh.</p></div>`;
+  else if(!posts.length) html=`<div class="empty"><h3>Nothing stashed yet</h3><p>Your first saves will show up here.</p><ol><li>In Threads, Instagram, TikTok, Facebook or X, tap <b>Share</b>.</li><li>Choose <b>STASH</b> from the iPhone share menu.</li><li>The link lands in this Inbox at the next pickup, with a summary.</li></ol></div>`;
+  else if(!list.length) html=ui.status==="inbox"&&!ui.q&&ui.intent==="all"&&ui.plat==="all"&&ui.cat==="all"
+    ?`<div class="empty"><h3>Inbox clear</h3><p>Nothing waiting. Check <b>To do</b> for what you planned to act on.</p></div>`
+    :`<div class="empty"><h3>No posts match</h3><p>Try a different filter or search.</p></div>`;
+  else html=`<ol class="list">${list.map(rowHTML).join("")}</ol>`;
+  $("listWrap").innerHTML=html;
+}
+
+/* ---------- Render: categories & progress ---------- */
+function renderCats(){
+  $("catList").innerHTML=CATS.map(c=>{const it=posts.filter(x=>x.cat===c),a=it.filter(acted).length,inb=it.filter(x=>x.status==="inbox").length,r=it.length?Math.round(a/it.length*100):0;
+    return `<li><button class="catbtn" data-gocat="${esc(c)}"><span><b>${esc(c)}</b><small>${it.length?`${a} acted on · ${inb} in Inbox`:"No posts yet"}</small></span><span class="track" aria-hidden="true"><i style="width:${r}%"></i></span><span class="mono">${it.length}</span></button></li>`}).join("");
+}
+function renderProgress(){
+  const w=week();
+  $("pRate").textContent=w.saved?w.rate+"%":"–";
+  $("pVerdict").innerHTML=!w.saved?`<span class="verdict warn">Nothing saved this week</span>`:w.rate>=50?`<span class="verdict good">Acting on most saves</span>`:`<span class="verdict warn">Saving more than acting</span>`;
+  // Week chart (SVG, one scale)
+  const ws=weeks(), max=Math.max(4,...ws.map(x=>x.saved)), W=560,H=180,pl=28,pb=36,pt=12,cw=(W-pl)/4,bw=Math.min(28,cw/4);
+  const y=v=>pt+(H-pt-pb)*(1-v/max), step=max<=8?2:max<=20?5:10;
+  let g="";for(let v=0;v<=max;v+=step)g+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--faint)" font-family="IBM Plex Mono,monospace">${v}</text>`;
+  const lab=["3 wks ago","2 wks ago","Last week","This week"];
+  ws.forEach((k,i)=>{const cx=pl+cw*i+cw/2;
+    g+=`<rect x="${cx-bw-2}" y="${y(k.saved)}" width="${bw}" height="${y(0)-y(k.saved)}" rx="2" fill="var(--border-strong)"><title>Saved ${k.saved}</title></rect>`;
+    g+=`<rect x="${cx+2}" y="${y(k.acted)}" width="${bw}" height="${y(0)-y(k.acted)}" rx="2" fill="var(--accent)"><title>Acted on ${k.acted}</title></rect>`;
+    g+=`<text x="${cx}" y="${H-18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="IBM Plex Sans,sans-serif">${lab[i]}</text>`;
+    g+=`<text x="${cx}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--faint)" font-family="IBM Plex Mono,monospace">${k.acted}/${k.saved}</text>`;});
+  $("weekChart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saved versus acted on, last four weeks">${g}</svg>`;
+  $("pStreak").textContent=streak();
+  const t0=today0();
+  $("days").innerHTML=Array.from({length:14},(_,i)=>{const t=t0-(13-i)*DAY,d=new Date(t);return `<span class="day${sortDays.has(t)?" on":""}${t===t0?" today":""}" title="${d.toDateString()}${sortDays.has(t)?" · sorted":""}">${d.getDate()}</span>`}).join("");
+  $("byIntent").innerHTML=Object.keys(INTENTS).map(k=>{const it=posts.filter(x=>x.intent===k),a=it.filter(acted).length,r=it.length?Math.round(a/it.length*100):0;
+    return `<div class="irow"><span>${INTENTS[k]}</span><span class="track"><i style="width:${r}%"></i></span><span class="mono">${it.length?`${a}/${it.length}`:"–"}</span></div>`}).join("");
+}
+
+function render(){
+  setView(ui.view,false);
+  $("railInbox").textContent=loaded?posts.filter(x=>x.status==="inbox").length||"":"";
+  if(ui.view==="home"){renderRack();renderStats();renderTabs();renderFilters();renderList()}
+  else if(ui.view==="cats")renderCats();
+  else renderProgress();
+}
+function setView(v,doRender=true){
+  ui.view=v;
+  ["home","cats","progress"].forEach(k=>$("view-"+k).hidden=k!==v);
+  document.querySelectorAll("[data-view]").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  if(doRender)render();
+}
+
+/* ---------- Writes ---------- */
+function setSync(s){const el=$("sync");el.dataset.s=s;el.textContent={live:"Synced",load:"Loading",err:"Not saved — retry",off:"Offline"}[s]}
+
+/* API: same-origin JSON calls; a 401 sends you to the sign-in page. */
+async function api(method,path,data){
+  const r=await fetch(path,{method,headers:data?{"Content-Type":"application/json"}:{},body:data?JSON.stringify(data):undefined,credentials:"same-origin"});
+  if(r.status===401){location.replace("/login");throw new Error("Sign in required")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+let pending=0;
+function write(p){pending++;return p.then(v=>{setSync("live");return v}).catch(e=>{setSync("err");toast(e.message||"Couldn't save. Try again.");setTimeout(refresh,100)}).finally(()=>pending--)}
+
+function markSorted(){
+  const t=today0();if(sortDays.has(t))return;sortDays.add(t);
+}
+function move(id,to){
+  const x=posts.find(p=>p.id===id);if(!x)return;
+  const from=x.status, day=dkey(Date.now());
+  if(to==="delete"){posts=posts.filter(p=>p.id!==id);write(api("DELETE","/api/posts/"+encodeURIComponent(id)+"?day="+day));if(from==="inbox")markSorted();return "Deleted"}
+  x.status=to;
+  write(api("PATCH","/api/posts/"+encodeURIComponent(id),{status:to,day}));
+  if(from==="inbox"&&to!=="inbox")markSorted();
+  return {todo:"Moved to To do",done:"Marked done",archived:"Archived",inbox:"Back in Inbox"}[to];
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,a.brand");if(!b)return;
+  if(b.matches("a.brand")){e.preventDefault();ui.status="inbox";setView("home");scrollTo({top:0});return}
+  if(b.hasAttribute("data-start-sort"))return openSort();
+  if(b.hasAttribute("data-open-add"))return openAdd();
+  if(b.hasAttribute("data-tab-sort")){if(posts.some(x=>x.status==="inbox"))return openSort();return toast(loaded?"Inbox is clear. Nothing to sort.":"Still loading your stash")}
+  if(b.dataset.view){setView(b.dataset.view);scrollTo({top:0})}
+  else if(b.dataset.status){ui.status=b.dataset.status;render()}
+  else if(b.dataset.intent&&b.closest("#intentChips")){ui.intent=b.dataset.intent;render()}
+  else if(b.dataset.move){toast(move(b.dataset.id,b.dataset.move));render()}
+  else if(b.dataset.gocat){ui.cat=b.dataset.gocat;ui.status="all";setView("home");scrollTo({top:0})}
+});
+$("q").addEventListener("input",e=>{ui.q=e.target.value;if(ui.view!=="home")setView("home");else render()});
+$("fPlat").addEventListener("change",e=>{ui.plat=e.target.value;render()});
+$("fCat").addEventListener("change",e=>{ui.cat=e.target.value;render()});
+$("fSort").addEventListener("change",e=>{ui.sort=e.target.value;render()});
+
+/* ---------- Add dialog ---------- */
+let lastFocus=null;
+$("aCat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("aIntent").innerHTML=Object.keys(INTENTS).map(k=>`<button type="button" data-pick="${k}" aria-pressed="false">${INTENTS[k]}</button>`).join("");
+$("aIntent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ui.pick=b.dataset.pick;$("aIntent").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+const detect=u=>{let h;try{h=new URL(u).hostname}catch{return null}return Object.keys(PLATFORMS).find(k=>PLATFORMS[k].match.test(h))||"other"};
+$("aUrl").addEventListener("input",e=>{const k=detect(e.target.value.trim());$("aDetect").textContent=k?"Detected: "+PLATFORMS[k].name:""});
+$("aUrl").addEventListener("paste",()=>setTimeout(()=>$("aUrl").dispatchEvent(new Event("input")),0));
+function openAdd(){
+  lastFocus=document.activeElement;
+  const n=posts.filter(x=>x.status==="inbox").length;
+  $("aErr").textContent=n>=LIMIT?`Your Inbox has ${n} posts. Clearing 5 first keeps it manageable.`:"";
+  $("addScrim").hidden=false;setTimeout(()=>$("aUrl").focus(),30);
+}
+function closeAdd(){$("addScrim").hidden=true;$("addForm").reset();$("aDetect").textContent="";$("aErr").textContent="";ui.pick=null;$("aIntent").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));lastFocus&&lastFocus.focus()}
+$("aCancel").onclick=closeAdd;
+$("addScrim").addEventListener("click",e=>{if(e.target.id==="addScrim")closeAdd()});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const url=$("aUrl").value.trim(),title=$("aTitle").value.trim(),k=detect(url);
+  if(!k||!safeUrl(url)){$("aErr").textContent="Paste the full link, starting with https://";$("aUrl").focus();return}
+  if(!title){$("aErr").textContent="Add a few words about what it is.";$("aTitle").focus();return}
+  if(!ui.pick){$("aErr").textContent="Pick why you're saving it.";return}
+  const draft={platform:k,category:$("aCat").value,intent:ui.pick,status:"inbox",title,summary:"",takeaway:"",note:$("aNote").value.trim(),url,savedAt:Date.now(),source:"manual",needsSummary:true};
+  const tmp={...fromDoc({...draft,id:"tmp-"+Date.now()})};posts.unshift(tmp);
+  write(api("POST","/api/posts",draft).then(r=>{posts=posts.filter(p=>p.id!==tmp.id);if(!posts.some(p=>p.id===r.post.id))posts.unshift(fromDoc(r.post));toast(r.duplicate?"Already in your stash":"Saved to Inbox");if($("sortmode").hidden)render()})
+    .catch(e=>{posts=posts.filter(p=>p.id!==tmp.id);throw e}));
+  closeAdd();ui.status="inbox";setView("home");
+});
+
+/* ---------- Sort mode ---------- */
+let queue=[],qi=0,done=0,secs=300,tick=null;
+function openSort(){
+  queue=posts.filter(x=>x.status==="inbox").sort((a,b)=>a.d-b.d).map(x=>x.id);qi=0;done=0;secs=300;
+  lastFocus=document.activeElement;$("sortmode").hidden=false;document.body.style.overflow="hidden";drawSlip();
+  clearInterval(tick);tick=setInterval(()=>{secs=Math.max(0,secs-1);paintTimer();if(!secs){clearInterval(tick);toast("Five minutes up. A good place to stop.")}},1000);
+  $("sortDone").focus();
+}
+function paintTimer(){const t=$("timer");t.textContent=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");t.classList.toggle("up",secs===0)}
+function closeSort(){clearInterval(tick);$("sortmode").hidden=true;document.body.style.overflow="";render();if(done)toast(`Sorted ${done} post${done===1?"":"s"}`);lastFocus&&lastFocus.focus()}
+function drawSlip(){
+  const total=queue.length;$("sortBar").style.width=(total?qi/total*100:100)+"%";paintTimer();
+  if(qi>=total){$("sortCount").textContent="";$("decide").hidden=true;
+    $("stage").innerHTML=`<div class="empty" style="max-width:520px;width:100%"><h3>Inbox clear</h3><p>You sorted ${done} post${done===1?"":"s"}. Sort streak: ${streak()} day${streak()===1?"":"s"}.</p></div>`;return}
+  $("decide").hidden=false;
+  const x=posts.find(p=>p.id===queue[qi]);if(!x){qi++;return drawSlip()}
+  const P=PLATFORMS[x.p];
+  $("sortCount").textContent=`${qi+1} / ${total} · oldest first`;
+  $("stage").innerHTML=`<article class="slip" id="slip" data-code="${P.code} · ${esc(P.name)}">
+    <p class="meta"><span>${esc(x.cat)}</span><span>Saved ${ago(x.d).toLowerCase()}</span>${stale(x)?`<span class="warn">Expiring</span>`:""}</p>
+    <h3>${esc(x.title)}</h3>
+    ${x.summary?`<p class="sum">${esc(x.summary)}</p>`:""}
+    ${x.take?`<p class="take"><b>Takeaway:</b> ${esc(x.take)}</p>`:""}
+    ${x.note?`<p class="note">${esc(x.note)}</p>`:""}
+    <div class="field"><span class="lbl" id="sIntentLbl">${x.intent?"Why you saved it":"Pick why you saved it"}</span>
+      <div class="seg" id="sIntent" role="group" aria-labelledby="sIntentLbl">${Object.keys(INTENTS).map(k=>`<button type="button" data-si="${k}" aria-pressed="${x.intent===k}">${INTENTS[k]}</button>`).join("")}</div></div>
+    ${x.url?`<a class="open" href="${esc(x.url)}" target="_blank" rel="noopener">Open original post ↗</a>`:""}
+    <p class="swipe"><span>← Swipe: archive</span><span>Swipe: to do →</span></p>
+  </article>`;
+  $("sIntent").onclick=e=>{const b=e.target.closest("button");if(!b)return;x.intent=b.dataset.si;write(api("PATCH","/api/posts/"+encodeURIComponent(x.id),{intent:x.intent}));$("sIntent").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b))};
+  swipe($("slip"));
+}
+function decide(to){if(qi>=queue.length)return;move(queue[qi],to);done++;qi++;drawSlip()}
+$("decide").addEventListener("click",e=>{const b=e.target.closest("button");if(b)decide(b.dataset.decide)});
+$("sortDone").onclick=closeSort;
+function swipe(el){
+  let x0=null,dx=0;
+  el.addEventListener("pointerdown",e=>{if(e.target.closest("button,a"))return;x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`});
+  const end=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)decide(dx>0?"todo":"archived");else el.style.transform=""};
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+document.addEventListener("keydown",e=>{
+  if(!$("sortmode").hidden){
+    if(e.target.closest("input,textarea,select"))return;
+    const k=e.key.toLowerCase();
+    if(k==="escape")closeSort();else if(k==="arrowleft")decide("archived");else if(k==="arrowright")decide("todo");else if(k==="d")decide("done");else if(k==="x")decide("delete");
+  } else if(!$("addScrim").hidden&&e.key==="Escape")closeAdd();
+  else if(e.key==="/"&&!e.target.closest("input,textarea,select")){e.preventDefault();$("q").focus()}
+});
+
+let tt;function toast(m){if(!m)return;const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
+
+/* ---------- Appearance (per-viewer, remembered on this device) ---------- */
+const root=document.documentElement;
+let themePref="system", hostTheme=root.getAttribute("data-theme");
+try{themePref=localStorage.getItem("stash-theme")||"system"}catch{}
+function applyTheme(){
+  const want=themePref==="system"?hostTheme:themePref;
+  if(want){if(root.getAttribute("data-theme")!==want)root.setAttribute("data-theme",want)}
+  else if(root.hasAttribute("data-theme"))root.removeAttribute("data-theme");
+  document.querySelectorAll("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===themePref));
+}
+new MutationObserver(()=>{const v=root.getAttribute("data-theme");const want=themePref==="system"?hostTheme:themePref;if(v!==want){if(themePref==="system")hostTheme=v;else applyTheme()}}).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+document.querySelectorAll("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>{
+  themePref=b.dataset.themeSet;try{localStorage.setItem("stash-theme",themePref)}catch{}applyTheme();
+  toast({system:"Matching your device",light:"Light mode",dark:"Dark mode"}[themePref]);
+}));
+applyTheme();
+
+/* ---------- Boot ---------- */
+render();
+/* Load from the API, then refresh every 30s and whenever the app comes back to the foreground,
+   so posts Claude or the Shortcut add show up without a reload. */
+let refreshing=false;
+async function refresh(){
+  if(refreshing||pending)return;refreshing=true;
+  try{
+    const r=await api("GET","/api/posts");
+    if(pending)return;
+    posts=(r.posts||[]).map(fromDoc);
+    sortDays=new Set((r.sortDays||[]).map(k=>new Date(k+"T00:00:00").getTime()).filter(n=>!isNaN(n)));
+    online=true;loaded=true;setSync("live");
+  }catch(e){loaded=true;if(!navigator.onLine||!online)setSync("off");else setSync("err")}
+  finally{refreshing=false}
+  if($("sortmode").hidden&&$("addScrim").hidden)render();
+}
+refresh();
+setInterval(()=>{if(document.visibilityState==="visible")refresh()},30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
+addEventListener("online",refresh);
+$("signOut").addEventListener("click",()=>fetch("/api/logout",{method:"POST"}).finally(()=>location.replace("/login")));
+</script>
+
+</body></html>
